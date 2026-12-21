@@ -3,7 +3,7 @@ package com.nexus.pvphud;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
@@ -17,7 +17,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,16 +66,16 @@ public class PvpHudClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        teclaAbrirPainel = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        teclaAbrirPainel = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.pvphud.abrir_painel",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_RIGHT_SHIFT,
-            "category.pvphud.geral"
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_RSHIFT,
+            KeyMapping.Category.MISC
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (teclaAbrirPainel.consumeClick()) {
-                client.setScreen(new PvpHudScreen());
+                client.gui.setScreen(new PvpHudScreen());
             }
             atualizarCps(client);
         });
@@ -107,193 +106,3 @@ public class PvpHudClient implements ClientModInitializer {
         cliquesEsquerdo.removeIf(tempo -> agora - tempo > 1000L);
         cliquesDireito.removeIf(tempo -> agora - tempo > 1000L);
     }
-    private static void renderizarHud(GuiGraphicsExtractor graphics, DeltaTracker tickCounter) {
-        if (!hudAtivo) return;
-
-        Minecraft client = Minecraft.getInstance();
-        Player player = client.player;
-        if (player == null) return;
-
-        if (mostrarSlotsArmadura) {
-            renderizarSlotsArmadura(graphics, client, player);
-        }
-
-        String tema = CODIGOS_CORES[indiceCor];
-        int corBordaAtual = CORES_BORDA[indiceCor];
-        List<String> linhas = new ArrayList<>();
-
-        if (mostrarTitulo && !nomeHud.isEmpty()) {
-            linhas.add(tema + "§l" + nomeHud);
-        }
-
-        if (mostrarFps) {
-            linhas.add(tema + "FPS: §f" + client.getFps());
-        }
-        if (mostrarPing) {
-            linhas.add(tema + "Ping: §f" + pegarPing(client, player) + " ms");
-        }
-        if (mostrarCps) {
-            linhas.add(tema + "CPS: §f" + cliquesEsquerdo.size() + " §7| §f" + cliquesDireito.size());
-        }
-        if (mostrarCoords) {
-            int x = (int) Math.floor(player.getX());
-            int y = (int) Math.floor(player.getY());
-            int z = (int) Math.floor(player.getZ());
-            linhas.add(tema + "XYZ: §f" + x + " " + y + " " + z);
-        }
-
-        if (mostrarTotens) {
-            int totens = contarItem(player, Items.TOTEM_OF_UNDYING);
-            String corTotem = (totens >= 4) ? "§a" : (totens >= 2 ? "§e" : "§c");
-            linhas.add(tema + "Totens: " + corTotem + totens);
-        }
-        if (mostrarAncoras) {
-            linhas.add(tema + "Âncoras: §f" + contarItem(player, Items.RESPAWN_ANCHOR));
-        }
-        if (mostrarGlowstone) {
-            linhas.add(tema + "Glowstone: §f" + contarItem(player, Items.GLOWSTONE));
-        }
-        if (mostrarObs) {
-            linhas.add(tema + "Obsidiana: §f" + contarItem(player, Items.OBSIDIAN));
-        }
-        if (mostrarCrystal) {
-            linhas.add(tema + "Cristais: §f" + contarItem(player, Items.END_CRYSTAL));
-        }
-        if (mostrarPerolas) {
-            linhas.add(tema + "Pérolas: §f" + contarItem(player, Items.ENDER_PEARL));
-        }
-        if (mostrarGapple) {
-            linhas.add(tema + "Gapple: §f" + contarItem(player, Items.GOLDEN_APPLE));
-        }
-        if (mostrarEgap) {
-            linhas.add(tema + "E-Gapple: §f" + contarItem(player, Items.ENCHANTED_GOLDEN_APPLE));
-        }
-        if (mostrarXp) {
-            linhas.add(tema + "Frascos XP: §f" + contarItem(player, Items.EXPERIENCE_BOTTLE));
-        }
-
-        if (linhas.isEmpty()) return;
-
-        int maiorLargura = 60;
-        for (String linha : linhas) {
-            int w = client.font.width(linha);
-            if (w > maiorLargura) {
-                maiorLargura = w;
-            }
-        }
-
-        int alturaTotal = linhas.size() * 11;
-        int larguraCaixa = maiorLargura + 8;
-
-        graphics.pose().pushMatrix();
-        graphics.pose().translate((float) posX, (float) posY);
-        graphics.pose().scale(escalaTexto, escalaTexto);
-
-        if (fundoEscuro) {
-            graphics.fill(-4, -4, larguraCaixa, alturaTotal + 2, 0x99140824);
-        }
-        if (bordaRoxa) {
-            graphics.fill(-5, -5, larguraCaixa + 1, -4, corBordaAtual);
-            graphics.fill(-5, alturaTotal + 2, larguraCaixa + 1, alturaTotal + 3, corBordaAtual);
-            graphics.fill(-5, -5, -4, alturaTotal + 3, corBordaAtual);
-            graphics.fill(larguraCaixa, -5, larguraCaixa + 1, alturaTotal + 3, corBordaAtual);
-        }
-
-        int atualY = 0;
-        for (String linha : linhas) {
-            graphics.text(client.font, linha, 0, atualY, 0xFFFFFFFF, true);
-            atualY += 11;
-        }
-
-        graphics.pose().popMatrix();
-    }
-
-    private static void renderizarSlotsArmadura(GuiGraphicsExtractor graphics, Minecraft client, Player player) {
-        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-        int larguraTela = client.getWindow().getGuiScaledWidth();
-        int alturaTela = client.getWindow().getGuiScaledHeight();
-
-        int baseX;
-        int baseY;
-        boolean horizontal = (ladoArmadura == 0 || ladoArmadura == 1);
-
-        if (ladoArmadura == 0) {
-            baseX = (larguraTela / 2) - 91 - 88;
-            baseY = alturaTela - 22;
-        } else if (ladoArmadura == 1) {
-            baseX = (larguraTela / 2) + 91 + 8;
-            baseY = alturaTela - 22;
-        } else if (ladoArmadura == 2) {
-            baseX = 6;
-            baseY = (alturaTela / 2) - 44;
-        } else {
-            baseX = larguraTela - 48;
-            baseY = (alturaTela / 2) - 44;
-        }
-
-        for (int i = 0; i < slots.length; i++) {
-            int slotX = horizontal ? baseX + (i * 21) : baseX;
-            int slotY = horizontal ? baseY : baseY + (i * 22);
-
-            graphics.fill(slotX, slotY, slotX + 20, slotY + 20, 0xAA180A2E);
-            graphics.fill(slotX, slotY, slotX + 20, slotY + 1, 0xFF8A2BE2);
-            graphics.fill(slotX, slotY + 19, slotX + 20, slotY + 20, 0xFF8A2BE2);
-            graphics.fill(slotX, slotY, slotX + 1, slotY + 20, 0xFF8A2BE2);
-            graphics.fill(slotX + 19, slotY, slotX + 20, slotY + 20, 0xFF8A2BE2);
-
-            ItemStack peca = player.getItemBySlot(slots[i]);
-            if (!peca.isEmpty()) {
-                graphics.item(peca, slotX + 2, slotY + 2);
-
-                if (peca.isDamageableItem()) {
-                    int max = peca.getMaxDamage();
-                    int restante = max - peca.getDamageValue();
-                    float porcentagem = (float) restante / (float) max;
-
-                    String corDur = (porcentagem <= 0.25f) ? "§c" : (porcentagem <= 0.50f ? "§e" : "§a");
-                    String textoDur = corDur + restante;
-
-                    graphics.pose().pushMatrix();
-                    if (horizontal) {
-                        graphics.pose().translate((float) (slotX + 1), (float) (slotY - 8));
-                        graphics.pose().scale(0.75f, 0.75f);
-                        graphics.text(client.font, textoDur, 0, 0, 0xFFFFFFFF, true);
-                    } else {
-                        graphics.pose().translate((float) (slotX + 22), (float) (slotY + 6));
-                        graphics.pose().scale(0.85f, 0.85f);
-                        graphics.text(client.font, textoDur, 0, 0, 0xFFFFFFFF, true);
-                    }
-                    graphics.pose().popMatrix();
-
-                    if (porcentagem <= 0.25f || restante <= 80) {
-                        graphics.pose().pushMatrix();
-                        graphics.pose().translate((float) (slotX + 14), (float) (slotY + 1));
-                        graphics.text(client.font, "§c§l!", 0, 0, 0xFFFF0000, true);
-                        graphics.pose().popMatrix();
-                    }
-                }
-            }
-        }
-    }
-
-    private static int pegarPing(Minecraft client, Player player) {
-        if (client.getConnection() != null) {
-            PlayerInfo info = client.getConnection().getPlayerInfo(player.getUUID());
-            if (info != null) {
-                return info.getLatency();
-            }
-        }
-        return 0;
-    }
-
-    private static int contarItem(Player player, Item itemAlvo) {
-        int total = 0;
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack stack = player.getInventory().getItem(i);
-            if (stack.is(itemAlvo)) {
-                total += stack.getCount();
-            }
-        }
-        return total;
-    }
-}
