@@ -99,9 +99,7 @@ public class PvpHudScreen extends Screen {
                 btn.setMessage(Component.literal("Lado: " + PvpHudClient.NOMES_LADOS_ARMADURA[PvpHudClient.ladoArmadura]));
             }
         ).bounds(centroX - 155, yEsq, 150, 20).build());
-
-
-              int yDir = inicioY + 26;
+        int yDir = inicioY + 26;
 
         this.addRenderableWidget(Button.builder(
             Component.literal("FPS: " + simNao(PvpHudClient.mostrarFps) + " | Ping: " + simNao(PvpHudClient.mostrarPing)),
@@ -158,6 +156,7 @@ public class PvpHudScreen extends Screen {
                 btn.setMessage(Component.literal("Âncora: " + simNao(PvpHudClient.mostrarAncoras) + " | Glow: " + simNao(PvpHudClient.mostrarGlowstone)));
             }
         ).bounds(centroX + 5, yDir, 150, 20).build());
+
         yDir += 22;
         this.addRenderableWidget(Button.builder(
             Component.literal("Obs: " + simNao(PvpHudClient.mostrarObs) + " | Crystal: " + simNao(PvpHudClient.mostrarCrystal)),
@@ -209,7 +208,8 @@ public class PvpHudScreen extends Screen {
         graphics.fill(centroX + 170, 13, centroX + 171, 246, 0xFF9D4EDD);
 
         graphics.fill(centroX - 170, 14, centroX + 170, 30, 0xFF3C096C);
-        graphics.centeredText(this.font, "§d§lVORTEX CLIENT §7- Painel HUD", centroX, 18, 0xFFFFFFFF);
+        String titulo = "§d§lVORTEX CLIENT §7- Painel HUD";
+        graphics.text(this.font, titulo, centroX - (this.font.width(titulo) / 2), 18, 0xFFFFFFFF, true);
 
         super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
