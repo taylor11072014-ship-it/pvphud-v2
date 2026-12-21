@@ -188,9 +188,9 @@ public class PvpHudClient implements ClientModInitializer {
         int alturaTotal = linhas.size() * 11;
         int larguraCaixa = maiorLargura + 8;
 
-        graphics.pose().pushPose();
-        graphics.pose().translate(posX, posY, 0);
-        graphics.pose().scale(escalaTexto, escalaTexto, 1.0f);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate((float) posX, (float) posY);
+        graphics.pose().scale(escalaTexto, escalaTexto);
 
         if (fundoEscuro) {
             graphics.fill(-4, -4, larguraCaixa, alturaTotal + 2, 0x99140824);
@@ -208,11 +208,10 @@ public class PvpHudClient implements ClientModInitializer {
             atualY += 11;
         }
 
-        graphics.pose().popPose();
+        graphics.pose().popMatrix();
     }
 
-
-        private static void renderizarSlotsArmadura(GuiGraphicsExtractor graphics, Minecraft client, Player player) {
+    private static void renderizarSlotsArmadura(GuiGraphicsExtractor graphics, Minecraft client, Player player) {
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
         int larguraTela = client.getWindow().getGuiScaledWidth();
         int alturaTela = client.getWindow().getGuiScaledHeight();
@@ -257,23 +256,23 @@ public class PvpHudClient implements ClientModInitializer {
                     String corDur = (porcentagem <= 0.25f) ? "§c" : (porcentagem <= 0.50f ? "§e" : "§a");
                     String textoDur = corDur + restante;
 
-                    graphics.pose().pushPose();
+                    graphics.pose().pushMatrix();
                     if (horizontal) {
-                        graphics.pose().translate(slotX + 1, slotY - 8, 200);
-                        graphics.pose().scale(0.75f, 0.75f, 1.0f);
+                        graphics.pose().translate((float) (slotX + 1), (float) (slotY - 8));
+                        graphics.pose().scale(0.75f, 0.75f);
                         graphics.text(client.font, textoDur, 0, 0, 0xFFFFFFFF, true);
                     } else {
-                        graphics.pose().translate(slotX + 22, slotY + 6, 200);
-                        graphics.pose().scale(0.85f, 0.85f, 1.0f);
+                        graphics.pose().translate((float) (slotX + 22), (float) (slotY + 6));
+                        graphics.pose().scale(0.85f, 0.85f);
                         graphics.text(client.font, textoDur, 0, 0, 0xFFFFFFFF, true);
                     }
-                    graphics.pose().popPose();
+                    graphics.pose().popMatrix();
 
                     if (porcentagem <= 0.25f || restante <= 80) {
-                        graphics.pose().pushPose();
-                        graphics.pose().translate(slotX + 14, slotY + 1, 300);
+                        graphics.pose().pushMatrix();
+                        graphics.pose().translate((float) (slotX + 14), (float) (slotY + 1));
                         graphics.text(client.font, "§c§l!", 0, 0, 0xFFFF0000, true);
-                        graphics.pose().popPose();
+                        graphics.pose().popMatrix();
                     }
                 }
             }
