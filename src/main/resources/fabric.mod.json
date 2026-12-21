@@ -3,8 +3,8 @@
   "id": "pvphud",
   "version": "1.0.0",
   "name": "PvP Counter HUD",
-  "description": "Mostra a contagem de Totens, Ancoras e Glowstones na tela.",
-  "authors": ["Nexus"],
+  "description": "Mostra a contagem de Totens, Ancoras, Glowstones e Armadura na tela. YouTube: @taylorU_U",
+  "authors": ["taylor (@taylorU_U)"],
   "environment": "client",
   "entrypoints": {
     "client": [
