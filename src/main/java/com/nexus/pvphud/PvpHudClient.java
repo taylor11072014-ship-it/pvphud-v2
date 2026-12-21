@@ -76,9 +76,7 @@ public class PvpHudClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (teclaAbrirPainel.consumeClick()) {
-                if (client.screen == null) {
-                    client.setScreen(new PvpHudScreen());
-                }
+                client.setScreen(new PvpHudScreen());
             }
             atualizarCps(client);
         });
@@ -91,18 +89,17 @@ public class PvpHudClient implements ClientModInitializer {
     }
 
     private static void atualizarCps(Minecraft client) {
-        if (client.getWindow() == null) return;
-        long janela = client.getWindow().getWindow();
+        if (client.options == null) return;
         long agora = System.currentTimeMillis();
 
-        boolean pressEsq = GLFW.glfwGetMouseButton(janela, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
-        if (pressEsq && !estavaPressionandoEsq && client.screen == null) {
+        boolean pressEsq = client.options.keyAttack.isDown();
+        if (pressEsq && !estavaPressionandoEsq) {
             cliquesEsquerdo.add(agora);
         }
         estavaPressionandoEsq = pressEsq;
 
-        boolean pressDir = GLFW.glfwGetMouseButton(janela, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
-        if (pressDir && !estavaPressionandoDir && client.screen == null) {
+        boolean pressDir = client.options.keyUse.isDown();
+        if (pressDir && !estavaPressionandoDir) {
             cliquesDireito.add(agora);
         }
         estavaPressionandoDir = pressDir;
