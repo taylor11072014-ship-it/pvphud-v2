@@ -27,7 +27,7 @@ public class PvpHudClient implements ClientModInitializer {
         Minecraft client = Minecraft.getInstance();
         Player player = client.player;
 
-        if (player == null || client.options.hideGui) {
+        if (player == null) {
             return;
         }
 
