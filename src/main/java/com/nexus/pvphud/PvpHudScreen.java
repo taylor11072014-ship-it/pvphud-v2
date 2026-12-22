@@ -5,13 +5,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public class PvpHudScreen extends Screen {
 
     private EditBox campoNomeHud;
     private EditBox campoComandoChat;
-    private int arrastando = 0; // 0 = nada, 1 = HUD principal, 2 = Slots de armadura
+    private int arrastando = 0;
     private int offsetX = 0;
     private int offsetY = 0;
 
@@ -203,8 +204,10 @@ public class PvpHudScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 0) {
+            double mouseX = event.x();
+            double mouseY = event.y();
             if (mouseX >= PvpHudClient.posX - 5 && mouseX <= PvpHudClient.posX + 110 &&
                 mouseY >= PvpHudClient.posY - 5 && mouseY <= PvpHudClient.posY + 140) {
                 this.arrastando = 1;
@@ -223,27 +226,27 @@ public class PvpHudScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         if (this.arrastando == 1) {
-            PvpHudClient.posX = Math.max(4, (int) mouseX - this.offsetX);
-            PvpHudClient.posY = Math.max(4, (int) mouseY - this.offsetY);
+            PvpHudClient.posX = Math.max(4, (int) event.x() - this.offsetX);
+            PvpHudClient.posY = Math.max(4, (int) event.y() - this.offsetY);
             return true;
         } else if (this.arrastando == 2) {
-            PvpHudClient.armorX = Math.max(2, (int) mouseX - this.offsetX);
-            PvpHudClient.armorY = Math.max(2, (int) mouseY - this.offsetY);
+            PvpHudClient.armorX = Math.max(2, (int) event.x() - this.offsetX);
+            PvpHudClient.armorY = Math.max(2, (int) event.y() - this.offsetY);
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
         this.arrastando = 0;
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     @Override
